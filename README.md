@@ -1,4 +1,4 @@
-# CESM LENS on AWS Cookbook
+# CESM LENS on AWS 教程
 
 <img src="notebooks/images/logos/NSF-NCAR_Lockup-UCAR-Dark_102523.svg" alt="NCAR logo" width="700"/>
 
@@ -6,78 +6,84 @@
 [![Binder](https://binder.projectpythia.org/badge_logo.svg)](https://binder.projectpythia.org/v2/gh/ProjectPythia/cesm-lens-aws-cookbook/main?labpath=notebooks)
 [![DOI](https://zenodo.org/badge/509240024.svg)](https://zenodo.org/badge/latestdoi/509240024)
 
-This Project Pythia Cookbook covers analysis of CESM LENS data publicly available on Amazon S3 (us-west-2 region) using Xarray and Dask
+> **译者的话**
+>
+> 本仓库是 [Project Pythia / cesm-lens-aws-cookbook](https://github.com/ProjectPythia/cesm-lens-aws-cookbook) 的中文翻译版。原项目由 [Pythia](https://projectpythia.org/) 社区维护，是一套面向气候与地球科学领域的 Python 实战教程。
+>
+> 翻译的目标是让国内的气候、大气、海洋领域的同学和研究者能够更方便地学习和使用 CESM LENS 等开源数据集。教程中涉及的技术术语尽量保留英文原文，以方便与原始文档和代码对照。代码部分保持不变，仅对 Markdown 文本和注释进行了翻译。
+>
+> 本翻译基于 LLM 自动翻译 + 人工校对完成，如有不当之处欢迎提 Issue 或 PR。
+>
+> —— [longtsing](https://github.com/longtsing)
 
-## Motivation
+---
 
-The [National Center for Atmospheric Research (NCAR)](https://ncar.ucar.edu/) Community Earth System Model Large Ensemble ([CESM LENS](https://www.cesm.ucar.edu/community-projects/lens)) dataset includes a 40-member ensemble of climate simulations for the period 1920-2100. All model runs were subject to the same radiative forcing scenario: historical up to 2005, and RCP8.5 thereafter. RCP8.5 - Representative Concentration Pathway 8.5 - refers to the worst-case scenario considered in the [Fifth Assessment Report of the Intergovernmental Panel on Climate Change (IPCC AR5)](https://www.ipcc.ch/report/ar5/wg1/). Each of the 40 runs begins from a slightly different initial atmospheric state (created by randomly perturbing temperatures at the level of round-off error). The data comprise both surface (2D) and volumetric (3D) variables in the atmosphere, ocean, land, and ice domains.
+## 关于本教程
 
-The total LENS data volume is ~500 TB, and is traditionally accessible through the NCAR Climate Data Gateway ([CDG](https://www.earthsystemgrid.org/dataset/ucar.cgd.ccsm4.CESM_CAM5_BGC_LE.html)) for download or via web services. A subset (currently ~70 TB compressed) including the most useful variables is now [freely available on AWS S3](https://registry.opendata.aws/ncar-cesm-lens/) thanks to the [AWS Public Dataset Program](https://aws.amazon.com/opendata/open-data-sponsorship-program/).
+本教程介绍如何使用 Xarray 和 Dask 分析公开托管在 Amazon S3（us-west-2 区域）上的 CESM LENS 数据，是 Project Pythia Cookbook 系列的一部分。
 
-## Authors
+### 学习动机
 
-[See contributors to the `NCAR/cesm-lens-aws` repository](https://github.com/NCAR/cesm-lens-aws/graphs/contributors)
+[美国国家大气研究中心（NCAR）](https://ncar.ucar.edu/)社区地球系统模型大集合（[CESM LENS](https://www.cesm.ucar.edu/community-projects/lens)）数据集包含 1920–2100 年期间的 40 个成员气候模拟集合。所有模型运行均遵循相同的辐射强迫情景：2005 年之前为历史情景，之后为 RCP8.5。RCP8.5（代表浓度路径 8.5）指的是[政府间气候变化专门委员会第五次评估报告（IPCC AR5）](https://www.ipcc.ch/report/ar5/wg1/)中考虑的最坏情况情景。40 次运行中的每一次都从略有不同的初始大气状态开始（通过以舍入误差级别随机扰动温度创建）。数据包含大气、海洋、陆地和冰域中的表面（2D）和体积（3D）变量。
 
-### Contributors
+LENS 数据总量约为 500 TB，传统上可通过 NCAR 气候数据网关（[CDG](https://www.earthsystemgrid.org/dataset/ucar.cgd.ccsm4.CESM_CAM5_BGC_LE.html)）下载或通过 Web 服务访问。目前，包含最常用变量的子集（压缩后约 70 TB）已得益于 [AWS Public Dataset Program](https://aws.amazon.com/opendata/open-data-sponsorship-program/)，在 [AWS S3](https://registry.opendata.aws/ncar-cesm-lens/) 上免费提供。
+
+## 原作者
+
+[查看 `NCAR/cesm-lens-aws` 仓库的贡献者](https://github.com/NCAR/cesm-lens-aws/graphs/contributors)
+
+### 贡献者
 
 <a href="https://github.com/ProjectPythia/cesm-lens-aws-cookbook/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=ProjectPythia/cesm-lens-aws-cookbook" />
 </a>
 
-## Structure
+## 教程结构
 
-### Foundations
+### 基础知识
 
-There is one notebook in this section that describes how to access the CESM LENS data from AWS using Intake ESM. It includes examples of using an enhanced catalog.
+本节包含一个 Notebook，介绍如何使用 Intake-ESM 从 AWS 访问 CESM LENS 数据，包括增强型目录（enhanced catalog）的使用示例。
 
-### Example workflows
+### 实战案例
 
-This section contains an example of using this dataset to recreate two plots from a paper published in BAMS.
+本节包含一个使用本数据集复现 BAMS 已发表论文中两张图的示例。
 
-## Running the Notebooks
+## 如何运行
 
-You can either run the notebook using [Binder](https://binder.projectpythia.org) or on your local machine.
+### 方式一：在线运行（推荐新手）
 
-### Running on Binder
+最简单的方式是通过 Binder 直接在浏览器中运行，无需安装任何软件：
 
-The simplest way to interact with a Jupyter Notebook is through
-[Binder](https://binder.projectpythia.org), which enables the execution of a
-[Jupyter Book](https://jupyterbook.org) in the cloud. The details of how this works are not
-important for now. All you need to know is how to launch a Pythia
-Cookbooks chapter via Binder. Simply navigate your mouse to
-the top right corner of the book chapter you are viewing and click
-on the rocket ship icon, (see figure below), and be sure to select
-“launch Binder”. After a moment you should be presented with a
-notebook that you can interact with. I.e. you’ll be able to execute
-and even change the example programs. You’ll see that the code cells
-have no output at first, until you execute them by pressing
-{kbd}`Shift`\+{kbd}`Enter`. Complete details on how to interact with
-a live Jupyter notebook are described in [Getting Started with
-Jupyter](https://foundations.projectpythia.org/foundations/getting-started-jupyter).
+1. 打开你感兴趣的 Notebook 页面
+2. 点击页面右上角的 🚀 火箭图标
+3. 选择 **"launch Binder"**
+4. 等待环境加载完成后即可交互
 
-### Running on Your Own Machine
+> 如果你不熟悉 Jupyter Notebook 的操作，可以参考 [Jupyter 入门指南](https://foundations.projectpythia.org/foundations/getting-started-jupyter)。
 
-If you are interested in running this material locally on your computer, you will need to follow this workflow:
+### 方式二：本地运行
 
-(Replace "cookbook-example" with the title of your cookbooks)
+如果你想在本地机器上运行，请按以下步骤操作：
 
-1. Clone the `https://github.com/ProjectPythia/cesm-lens-aws-cookbook` repository:
+1. 克隆仓库
 
    ```bash
-    git clone https://github.com/ProjectPythia/cesm-lens-aws-cookbook.git
-   ```
-
-1. Move into the `cesm-lens-aws-cookbook` directory
-   ```bash
+   git clone https://github.com/ProjectPythia/cesm-lens-aws-cookbook.git
    cd cesm-lens-aws-cookbook
    ```
-1. Create and activate your conda environment from the `environment.yml` file
+
+2. 创建并激活 conda 环境
+
    ```bash
    conda env create -f environment.yml
    conda activate cla-cookbook-dev
    ```
-1. Move into the `notebooks` directory and start up Jupyterlab
+
+3. 启动 JupyterLab
+
    ```bash
    cd notebooks/
    jupyter lab
    ```
+
+首次运行建议先浏览 [Pythia Foundations](https://foundations.projectpythia.org) 中的 Python 和 Jupyter 基础内容。
